@@ -1,0 +1,136 @@
+version: '3.8'
+
+services:
+  # Infrastructure
+  postgres:
+    image: postgres:16-alpine
+    container_name: ailab-postgres
+    environment:
+      POSTGRES_DB: aiengineering
+      POSTGRES_USER: aiengineering
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiengineering"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ailab
+
+  redis:
+    image: redis:7-alpine
+    container_name: ailab-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ailab
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: ailab-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ailab
+
+  # Services
+  rag:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.rag
+    container_name: ailab-rag
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://aiengineering:password@postgres:5432/aiengineering
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      REDIS_URL: redis://redis:6379
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "8001:8001"
+    networks:
+      - ailab
+
+  evaluation:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.evaluation
+    container_name: ailab-evaluation
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://aiengineering:password@postgres:5432/aiengineering
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "8002:8002"
+    networks:
+      - ailab
+
+  pr_reviewer:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.pr_reviewer
+    container_name: ailab-pr-reviewer
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://aiengineering:password@postgres:5432/aiengineering
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      REDIS_URL: redis://redis:6379
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    ports:
+      - "8003:8003"
+    networks:
+      - ailab
+
+  experimentation:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.experimentation
+    container_name: ailab-experimentation
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://aiengineering:password@postgres:5432/aiengineering
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "8004:8004"
+    networks:
+      - ailab
+
+volumes:
+  postgres_data:
+  redis_data:
+  qdrant_storage:
+
+networks:
+  ailab:
+    driver: bridge

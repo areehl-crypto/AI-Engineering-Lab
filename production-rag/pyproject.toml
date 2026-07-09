@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "production-rag"
+version = "1.0.0"
+description = "Production RAG system for AI Engineering Lab"
+requires-python = ">=3.12"
+
+[tool.setuptools]
+packages = ["src"]

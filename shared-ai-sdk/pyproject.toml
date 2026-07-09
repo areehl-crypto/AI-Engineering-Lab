@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shared-ai-sdk"
+version = "1.0.0"
+description = "Shared SDK for AI Engineering Lab services"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+authors = [
+    {name = "Your Name", email = "your.email@example.com"}
+]
+dependencies = [
+    "fastapi>=0.104.0",
+    "sqlalchemy>=2.0.0",
+    "psycopg2-binary>=2.9.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "PyJWT>=2.8.0",
+    "python-multipart>=0.0.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/areehl-crypto/AI-Engineering-Lab"
+Documentation = "https://github.com/areehl-crypto/AI-Engineering-Lab#readme"
+
+[tool.setuptools]
+packages = ["shared_ai_sdk"]
+package-dir = {"" = "src"}

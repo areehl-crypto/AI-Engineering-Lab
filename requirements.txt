@@ -1,11 +1,11 @@
 # Core dependencies
 python-dotenv==1.0.0
-pydantic==2.6.0
-pydantic-settings==2.2.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
 
 # FastAPI & ASGI
-fastapi==0.109.0
-uvicorn==0.27.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
 python-multipart==0.0.6
 
 # Database
@@ -15,26 +15,26 @@ alembic==1.13.1
 
 # Vector databases
 pgvector==0.2.4
-qdrant-client==1.7.0
+qdrant-client>=1.18,<2
 
 # Embeddings & NLP
-sentence-transformers==2.2.2
-transformers==4.36.2
-torch==2.1.2
+sentence-transformers>=3.3.0
+transformers>=4.46.0
+torch>=2.5.0
 
 # LLM APIs
-openai==1.6.1
-anthropic==0.7.1
-google-generativeai==0.3.0
+openai>=1.50.0
+anthropic>=0.40.0
+google-generativeai>=0.8.0
 
 # Redis
 redis==5.0.1
 
 # Authentication
-PyJWT==2.8.1
-python-jose==3.3.0
-passlib==1.7.4
-bcrypt==4.1.1
+PyJWT>=2.10.0,<3
+python-jose>=3.3.0
+passlib>=1.7.4
+bcrypt>=4.2.0
 
 # HTTP & Web
 requests==2.31.0
